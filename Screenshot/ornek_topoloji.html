@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ağ Topolojisi - Kat1_Ornek</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1d2733;--panel:#fff;--bd:#d5dae1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#161b22;--fg:#e6edf3;--panel:#1f2630;--bd:#3a4452;color-scheme:dark}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px Arial,sans-serif}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);z-index:2}
+#q{padding:5px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:210px}
+button{padding:5px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.lg{display:inline-flex;align-items:center;gap:4px;margin-right:8px}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+#svg{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.lg svg{position:static;width:26px;height:8px;cursor:default}
+#info{position:fixed;right:12px;top:56px;width:310px;max-height:calc(100% - 120px);overflow:auto;background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;display:none;z-index:2}
+#info table{border-collapse:collapse;width:100%}#info td,#info th{padding:2px 4px;border-bottom:1px solid var(--bd);text-align:left;font-size:12px}
+#info a{color:inherit;text-decoration:none}
+</style></head><body>
+<div id="bar"><b>Ağ Topolojisi - Kat1_Ornek</b>
+<input id="q" type="search" placeholder="Hostname / IP / seri / model ara">
+<label><input id="pp" type="checkbox"> Port adları</label>
+<label><input id="uu" type="checkbox" checked> Envanterde olmayan komşular</label>
+<label><input id="hh" type="checkbox" checked> Erişilemeyen cihazlar</label>
+<button id="b1">Yeniden düzenle</button><button id="b2">Sığdır</button><button id="b3">SVG indir</button>
+<label><input id="hz" type="checkbox" checked> Hıza göre renklendir</label>
+<span id="lg"></span><span id="lg2"></span><span id="cnt"></span></div>
+<div id="info"></div>
+<svg id="svg" xmlns="http://www.w3.org/2000/svg"><g id="vp"><g id="gE"></g><g id="gN"></g><g id="gL"></g></g></svg>
+<script>
+const DATA={"nodes": [{"id": "10.1.1.1", "label": "CORE-1", "ip": "10.1.1.1", "model": "M", "seri": "S10.1.1.1", "tip": "Cisco NX-OS", "envanter": true}, {"id": "10.1.1.2", "label": "CORE-2", "ip": "10.1.1.2", "model": "M", "seri": "S10.1.1.2", "tip": "Cisco NX-OS", "envanter": true}, {"id": "10.1.2.1", "label": "DIST-1", "ip": "10.1.2.1", "model": "M", "seri": "S10.1.2.1", "tip": "Cisco IOS / IOS-XE", "envanter": true}, {"id": "10.1.5.1", "label": "ACC-1", "ip": "10.1.5.1", "model": "M", "seri": "S10.1.5.1", "tip": "Cisco IOS / IOS-XE", "envanter": true}, {"id": "10.1.5.2", "label": "ACC-2", "ip": "10.1.5.2", "model": "M", "seri": "S10.1.5.2", "tip": "Cisco IOS / IOS-XE", "envanter": true}, {"id": "10.1.5.3", "label": "ACC-3", "ip": "10.1.5.3", "model": "M", "seri": "S10.1.5.3", "tip": "Cisco IOS / IOS-XE", "envanter": true}, {"id": "10.1.5.4", "label": "ACC-4", "ip": "10.1.5.4", "model": "M", "seri": "S10.1.5.4", "tip": "Cisco IOS / IOS-XE", "envanter": true}, {"id": "10.1.3.1", "label": "TOR-1", "ip": "10.1.3.1", "model": "M", "seri": "S10.1.3.1", "tip": "Arista EOS", "envanter": true}, {"id": "10.1.4.1", "label": "SPINE-1", "ip": "10.1.4.1", "model": "M", "seri": "S10.1.4.1", "tip": "Arista EOS", "envanter": true}, {"id": "?ext-sw", "label": "EXT-SW", "ip": "10.1.9.9", "model": "", "seri": "", "tip": "Envanterde yok", "envanter": false}, {"id": "!10.1.8.8", "label": "10.1.8.8", "ip": "10.1.8.8", "model": "", "seri": "", "tip": "Erişilemedi", "envanter": false, "hata": "Kimlik doğrulama başarısız (tüm credential'lar denendi)"}, {"id": "!10.1.6.12", "label": "10.1.6.12", "ip": "10.1.6.12", "model": "", "seri": "", "tip": "Erişilemedi", "envanter": false, "hata": "Desteklenmeyen cihaz türü (ilk satır: Linux fileserver 5.4.0)"}], "links": [{"a": "10.1.1.1", "b": "10.1.1.2", "portlar": [{"pa": "Ethernet1/1", "pb": "Ethernet1/1", "p": "LLDP", "hiz": 40000, "ortam": "fiber"}, {"pa": "Ethernet1/5", "pb": "Ethernet1/5", "p": "LLDP", "hiz": 40000, "ortam": "fiber"}]}, {"a": "10.1.1.1", "b": "10.1.2.1", "portlar": [{"pa": "Ethernet1/2", "pb": "TenGigabitEthernet1/1/1", "p": "LLDP", "hiz": 10000, "ortam": "fiber"}]}, {"a": "10.1.1.1", "b": "?ext-sw", "portlar": [{"pa": "Ethernet1/10", "pb": "Gi0/1", "p": "LLDP", "hiz": 1000, "ortam": "bakir"}]}, {"a": "10.1.1.1", "b": "10.1.3.1", "portlar": [{"pa": "Ethernet1/20", "pb": "Ethernet49", "p": "LLDP", "hiz": 25000, "ortam": "bakir"}]}, {"a": "10.1.1.1", "b": "10.1.4.1", "portlar": [{"pa": "Ethernet1/30", "pb": "Ethernet1", "p": "LLDP", "hiz": 100000, "ortam": "fiber"}]}, {"a": "10.1.2.1", "b": "10.1.5.1", "portlar": [{"pa": "Gi1/0/1", "pb": "Gi0/1", "p": "LLDP", "hiz": 1000, "ortam": "bakir"}]}, {"a": "10.1.2.1", "b": "10.1.5.2", "portlar": [{"pa": "Gi1/0/2", "pb": "Gi0/1", "p": "LLDP", "hiz": 100, "ortam": "bakir"}]}, {"a": "10.1.2.1", "b": "10.1.5.3", "portlar": [{"pa": "Gi1/0/10", "pb": "Gi0/1", "p": "LLDP", "hiz": 1000, "ortam": "karisik"}]}, {"a": "10.1.2.1", "b": "10.1.5.4", "portlar": [{"pa": "Gi1/0/12", "pb": "Gi0/1", "p": "LLDP", "hiz": 0, "ortam": ""}]}]};
+const VR={"Cisco IOS / IOS-XE":"#1f77b4","Cisco NX-OS":"#0b4f8a","Arista EOS":"#f28e2b","Extreme EXOS":"#8e5bd1","Envanterde yok":"#9aa4b2","Erişilemedi":"#d62728"};
+const dark=matchMedia("(prefers-color-scheme: dark)").matches,TXT=dark?"#e6edf3":"#1d2733",EDGE=dark?"#7d8a9b":"#8793a3";
+const NS="http://www.w3.org/2000/svg",W=1600,H=1000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nodes=DATA.nodes,byId={};nodes.forEach(n=>{byId[n.id]=n;n.deg=0});
+const links=DATA.links.map(l=>Object.assign({},l,{s:byId[l.a],t:byId[l.b]}));
+links.forEach(l=>{l.s.deg++;l.t.deg++});
+const svg=$("svg"),vp=$("vp");
+const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+const tip=(e,t)=>{mk("title",{},e).textContent=t};
+const TS={"font-size":10,fill:TXT,"text-anchor":"middle","font-family":"Arial"};
+const HIZ=[[100000,"#ff7f0e"],[40000,"#e377c2"],[25000,"#9467bd"],[10000,"#1f77b4"],[2500,"#17becf"],[1000,"#2ca02c"],[100,"#bcbd22"],[10,"#9e9e9e"]];
+const hizRenk=m=>{for(const [e,r] of HIZ)if(m>=e)return r;return EDGE};
+const hizYaz=m=>m>=1000?(m/1000)+"G":m+"M";
+const ortamYaz=o=>({bakir:"Bakır",fiber:"Fiber",karisik:"Bakır/Fiber"}[o]||"");
+const hizOrtam=p=>{const t=[p.hiz?hizYaz(p.hiz):"",ortamYaz(p.ortam)].filter(Boolean).join(" · ");return t?" · "+t:""};
+const DASH={fiber:"8 5",karisik:"2 5"};
+links.forEach(l=>{
+ const m=l.portlar.length>1;
+ l.hiz=Math.max(0,...l.portlar.map(p=>p.hiz||0));
+ const om=[...new Set(l.portlar.map(p=>p.ortam).filter(Boolean))];l.ortam=om.length>1?"karisik":(om[0]||"");
+ l.renk=hizRenk(l.hiz);
+ l.el=mk("line",{stroke:EDGE,"stroke-width":Math.max(2,Math.min(l.portlar.length*1.5,6)),"stroke-linecap":"round"},$("gE"));
+ tip(l.el,l.s.label+" ⇄ "+l.t.label+"\n"+l.portlar.map(p=>p.pa+" ⇄ "+p.pb+hizOrtam(p)+(p.p?" ["+p.p+"]":"")).join("\n"));
+ l.ta=mk("text",TS,$("gL"));l.tb=mk("text",TS,$("gL"));l.tm=mk("text",Object.assign({},TS,{"font-weight":"bold","font-size":11}),$("gL"));
+ l.ta.textContent=m?"":l.portlar[0].pa;l.tb.textContent=m?"":l.portlar[0].pb;l.tm.textContent=m?"×"+l.portlar.length:"";
+});
+nodes.forEach(n=>{
+ n.r=9+Math.min(14,n.deg*1.6);
+ n.g=mk("g",{"data-id":n.id,style:"cursor:pointer"},$("gN"));
+ mk("circle",{r:n.r,fill:VR[n.tip]||"#2ca02c",stroke:n.hata?"#7f1d1d":(n.envanter?TXT:EDGE),"stroke-width":1.4,"stroke-dasharray":(n.envanter||n.hata)?"":"3 2"},n.g);
+ const t=mk("text",{y:n.r+12,"text-anchor":"middle","font-size":11,fill:TXT,"font-family":"Arial"},n.g);t.textContent=n.label;
+ tip(n.g,[n.label,n.ip,n.model,n.seri,n.tip,n.hata?"Erişilemedi: "+n.hata:""].filter(Boolean).join("\n"));
+});
+$("lg").innerHTML=[...new Set(nodes.map(n=>n.tip))].map(t=>`<span class="lg"><i style="background:${VR[t]||"#2ca02c"}"></i>${esc(t)}</span>`).join("");
+{const hv=[...new Set(links.map(l=>l.hiz))].sort((a,b)=>b-a),ov=[...new Set(links.map(l=>l.ortam))].filter(Boolean);
+ $("lg2").innerHTML=(links.length?'<span class="lg" style="margin-left:10px">Bağlantı:</span>':"")
+  +hv.map(h=>`<span class="lg"><i style="background:${h?hizRenk(h):EDGE}"></i>${h?hizYaz(h):"hız ?"}</span>`).join("")
+  +ov.map(o=>`<span class="lg"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="2"${DASH[o]?' stroke-dasharray="'+DASH[o]+'"':""}/></svg>${ortamYaz(o)}</span>`).join("")}
+$("cnt").textContent=nodes.filter(n=>n.envanter).length+" cihaz · "+links.reduce((s,l)=>s+l.portlar.length,0)+" bağlantı"+(nodes.some(n=>n.hata)?" · "+nodes.filter(n=>n.hata).length+" erişilemeyen":"");
+
+let isoPos={x:W/2,y:H};
+const isoLbl=mk("text",Object.assign({},TS,{"font-size":12,"font-weight":"bold"}),$("gL"));
+isoLbl.textContent="Bağlantısı bilinmeyen / erişilemeyen cihazlar";
+function layout(){
+ const net=nodes.filter(d=>d.deg>0),iso=nodes.filter(d=>d.deg===0);
+ const n=net.length,k=Math.sqrt(W*H/Math.max(n,1))*.8;let t=W/6;
+ net.forEach(d=>{if(!d.fixed){d.x=W/2+(Math.random()-.5)*W*.7;d.y=H/2+(Math.random()-.5)*H*.7}});
+ for(let it=0;it<300;it++){
+  net.forEach(d=>{d.dx=0;d.dy=0});
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=net[i],b=net[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01,f=k*k/d/d;a.dx+=dx*f;a.dy+=dy*f;b.dx-=dx*f;b.dy-=dy*f}
+  links.forEach(l=>{const a=l.s,b=l.t,dx=a.x-b.x,dy=a.y-b.y,f=(Math.hypot(dx,dy)||.01)/k;a.dx-=dx*f;a.dy-=dy*f;b.dx+=dx*f;b.dy+=dy*f});
+  net.forEach(d=>{if(d.fixed)return;d.dx-=(d.x-W/2)*.02;d.dy-=(d.y-H/2)*.02;const m=Math.hypot(d.dx,d.dy)||.01,s=Math.min(m,t)/m;d.x+=d.dx*s;d.y+=d.dy*s});
+  t*=.985;
+ }
+ // Bağlantısı olmayan düğümler (erişilemeyen cihazlar vb.): ana şemanın altında düzenli bir ızgarada
+ const xs=net.map(d=>d.x),ys=net.map(d=>d.y);
+ const cx=net.length?(Math.min(...xs)+Math.max(...xs))/2:W/2,y0=net.length?Math.max(...ys)+150:H/2;
+ const cols=Math.max(1,Math.min(12,Math.ceil(Math.sqrt(iso.length*2))));
+ iso.forEach((d,i)=>{if(!d.fixed){d.x=cx+(i%cols-(cols-1)/2)*95;d.y=y0+Math.floor(i/cols)*85}});
+ isoPos={x:cx,y:y0-50};
+}
+function draw(){
+ const q=$("q").value.trim().toLowerCase(),sp=$("pp").checked,su=$("uu").checked;
+ const sh=$("hh").checked,vis=n=>n.envanter||(n.hata?sh:su),hit=n=>!q||[n.label,n.ip,n.model,n.seri,n.tip].join(" ").toLowerCase().includes(q);
+ const place=(e,x,y,s)=>{e.setAttribute("x",x);e.setAttribute("y",y-3);e.style.display=s?"":"none"};
+ nodes.forEach(n=>{n.g.setAttribute("transform","translate("+n.x+","+n.y+")");n.g.style.display=vis(n)?"":"none";n.g.style.opacity=hit(n)?1:.2});
+ isoLbl.setAttribute("x",isoPos.x);isoLbl.setAttribute("y",isoPos.y);
+ isoLbl.style.display=nodes.some(n=>n.deg===0&&vis(n))?"":"none";
+ links.forEach(l=>{
+  const a=l.s,b=l.t,v=vis(a)&&vis(b),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,ex=dx/d,ey=dy/d,m=l.portlar.length>1;
+  l.el.setAttribute("x1",a.x);l.el.setAttribute("y1",a.y);l.el.setAttribute("x2",b.x);l.el.setAttribute("y2",b.y);
+  l.el.style.display=v?"":"none";l.el.style.opacity=(hit(a)||hit(b))?.9:.15;
+  l.el.setAttribute("stroke",$("hz").checked?l.renk:EDGE);l.el.setAttribute("stroke-dasharray",DASH[l.ortam]||"");
+  place(l.ta,a.x+ex*(a.r+26),a.y+ey*(a.r+26),v&&sp&&!m);
+  place(l.tb,b.x-ex*(b.r+26),b.y-ey*(b.r+26),v&&sp&&!m);
+  place(l.tm,(a.x+b.x)/2,(a.y+b.y)/2,v&&m);
+ });
+}
+let tx=0,ty=0,sc=1;const apply=()=>vp.setAttribute("transform","translate("+tx+","+ty+") scale("+sc+")");
+function fit(){
+ const v=nodes.filter(n=>n.envanter||(n.hata?$("hh").checked:$("uu").checked));if(!v.length)return;
+ const xs=v.map(n=>n.x),ys=v.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const bh=$("bar").offsetHeight||50,vw=innerWidth,vh=innerHeight-bh;sc=Math.min(vw/(x1-x0+160),vh/(y1-y0+160),2);
+ tx=(vw-(x0+x1)*sc)/2;ty=bh+(vh-(y0+y1)*sc)/2;apply();
+}
+function show(n){
+ const rows=[];links.forEach(l=>{const bs=l.s===n;if(!bs&&l.t!==n)return;const o=bs?l.t:l.s;
+  l.portlar.forEach(p=>rows.push("<tr><td>"+esc(bs?p.pa:p.pb)+"</td><td>→ "+esc(o.label)+"</td><td>"+esc(bs?p.pb:p.pa)+"</td><td>"+esc(p.p)+"</td><td>"+esc(hizOrtam(p).replace(" · ",""))+"</td></tr>"))});
+ const i=$("info");i.style.display="block";i.style.top=(($("bar").offsetHeight||50)+8)+"px";
+ i.innerHTML='<a href="#" id="x" style="float:right">✕</a><b style="font-size:14px">'+esc(n.label)+"</b><div>"+esc(n.tip)+"</div>"+(n.hata?'<div style="color:#d62728">Erişilemedi: '+esc(n.hata)+"</div>":"")+"<div>IP: "+(esc(n.ip)||"-")+"</div><div>Model: "+(esc(n.model)||"-")+"</div><div>Seri: "+(esc(n.seri)||"-")+"</div><p><b>Bağlantılar ("+rows.length+')</b></p><table><tr><th>Yerel</th><th>Komşu</th><th>Uzak</th><th></th><th>Hız / Ortam</th></tr>'+rows.join("")+"</table>";
+ $("x").onclick=e=>{e.preventDefault();i.style.display="none"};
+}
+let drag=null,pan=null;
+svg.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-id]");
+ if(g){drag=byId[g.dataset.id];drag.fixed=1;drag.moved=0}else pan={x:e.clientX-tx,y:e.clientY-ty,moved:0};
+ svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{
+ if(drag){drag.x=(e.clientX-tx)/sc;drag.y=(e.clientY-ty)/sc;drag.moved=1;draw()}
+ else if(pan){tx=e.clientX-pan.x;ty=e.clientY-pan.y;pan.moved=1;apply()}});
+svg.addEventListener("pointerup",()=>{if(drag&&!drag.moved)show(drag);else if(pan&&!pan.moved)$("info").style.display="none";drag=pan=null});
+svg.addEventListener("wheel",e=>{e.preventDefault();const ns=Math.min(5,Math.max(.1,sc*(e.deltaY<0?1.15:1/1.15)));
+ tx=e.clientX-(e.clientX-tx)*ns/sc;ty=e.clientY-(e.clientY-ty)*ns/sc;sc=ns;apply()},{passive:false});
+$("q").oninput=draw;$("hz").onchange=draw;$("pp").onchange=draw;$("uu").onchange=()=>{draw();fit()};$("hh").onchange=()=>{draw();fit()};
+$("b1").onclick=()=>{nodes.forEach(n=>n.fixed=0);layout();draw();fit()};
+$("b2").onclick=fit;
+$("b3").onclick=()=>{const c=svg.cloneNode(true),r=document.createElementNS(NS,"rect");
+ c.setAttribute("width",innerWidth);c.setAttribute("height",innerHeight);r.setAttribute("width","100%");r.setAttribute("height","100%");
+ r.setAttribute("fill",dark?"#161b22":"#ffffff");c.insertBefore(r,c.firstChild);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:"image/svg+xml"}));a.download="topoloji.svg";a.click()};
+layout();draw();fit();addEventListener("resize",fit);
+</script></body></html>

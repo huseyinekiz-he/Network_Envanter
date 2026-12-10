@@ -1,0 +1,8 @@
+# Taranacak network'ler - her satıra bir tane:  CIDR-Etiket
+# Etiket (kat/bina bilgisi), o network için üretilen Excel ve HTML dosyalarının adı olur.
+# Örnek: "10.1.1.0/24-Kat1_Insan Kaynaklari"  ->  Kat1_Insan Kaynaklari_envanter_<tarih>.xlsx
+# Aynı etiketi taşıyan satırlar aynı dosyada toplanır. Etiket yazılmazsa network adı kullanılır.
+# '#' ile başlayan satırlar yorumdur.
+10.1.1.0/24-Kat1_Insan Kaynaklari
+10.1.2.0/24-Kat2_Bilgi Islem
+# 10.2.0.0/22-Bina-B_Zemin Kat
